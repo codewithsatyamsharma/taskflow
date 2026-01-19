@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow - Premium Task Manager</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="app" class="app">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-content">
+                <div class="sidebar-header">
+                    <h1 class="logo">TaskFlow</h1>
+                    <button class="theme-toggle" id="themeToggle">
+                        <span class="theme-icon">🌙</span>
+                    </button>
+                </div>
+
+                <!-- Progress Ring -->
+                <div class="progress-container">
+                    <svg class="progress-ring" width="140" height="140">
+                        <circle class="progress-ring-bg" cx="70" cy="70" r="60"></circle>
+                        <circle class="progress-ring-fill" cx="70" cy="70" r="60" id="progressCircle"></circle>
+                    </svg>
+                    <div class="progress-text">
+                        <span class="progress-percent" id="progressPercent">0%</span>
+                        <span class="progress-label">Today</span>
+                    </div>
+                </div>
+
+                <!-- Navigation -->
+                <nav class="nav-menu">
+                    <button class="nav-item active" data-view="today">
+                        <span class="nav-icon">📅</span>
+                        <span>Today</span>
+                        <span class="task-count" id="todayCount">0</span>
+                    </button>
+                    <button class="nav-item" data-view="upcoming">
+                        <span class="nav-icon">📆</span>
+                        <span>Upcoming</span>
+                        <span class="task-count" id="upcomingCount">0</span>
+                    </button>
+                    <button class="nav-item" data-view="projects">
+                        <span class="nav-icon">📁</span>
+                        <span>Projects</span>
+                    </button>
+                    <button class="nav-item" data-view="shelf">
+                        <span class="nav-icon">📚</span>
+                        <span>The Shelf</span>
+                        <span class="task-count" id="shelfCount">0</span>
+                    </button>
+                    <button class="nav-item" data-view="analytics">
+                        <span class="nav-icon">📊</span>
+                        <span>Analytics</span>
+                    </button>
+                </nav>
+
+                <!-- Project Pills -->
+                <div class="projects-section">
+                    <h3 class="section-title">Projects</h3>
+                    <div class="project-pills" id="projectPills"></div>
+                    <button class="add-project-btn" id="addProjectBtn">+ New Project</button>
+                </div>
+
+                <!-- Stats Card -->
+                <div class="stats-card">
+                    <div class="stat-item">
+                        <span class="stat-value" id="streakCount">0</span>
+                        <span class="stat-label">Day Streak</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value" id="completedCount">0</span>
+                        <span class="stat-label">Completed</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="content-header">
+                <div class="header-left">
+                    <h2 class="page-title" id="pageTitle">Today</h2>
+                    <p class="page-subtitle" id="pageSubtitle"></p>
+                </div>
+                <div class="header-right">
+                    <button class="icon-btn" id="searchBtn" title="Search">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <path d="m21 21-4.35-4.35"></path>
+                        </svg>
+                    </button>
+                    <button class="icon-btn" id="sortBtn" title="Sort">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 6h18M7 12h10M11 18h2"></path>
+                        </svg>
+                    </button>
+                    <button class="icon-btn focus-mode-btn" id="focusBtn" title="Focus Mode">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 18v-6a9 9 0 0 1 18 0v6"></path>
+                            <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path>
+                        </svg>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Task List -->
+            <div class="task-list-container">
+                <div id="taskList" class="task-list"></div>
+                <div id="emptyState" class="empty-state">
+                    <div class="empty-icon">✨</div>
+                    <h3>No tasks yet</h3>
+                    <p>Click the + button to create your first task</p>
+                </div>
+            </div>
+
+            <!-- Magic Input Bar -->
+            <div class="magic-input-container" id="magicInput">
+                <div class="magic-input-header">
+                    <span class="magic-hint">✨ Magic Input</span>
+                    <button class="close-input-btn" id="closeInputBtn">×</button>
+                </div>
+                <input 
+                    type="text" 
+                    class="magic-input-field" 
+                    id="taskInput" 
+                    placeholder='Try: "Review budget tomorrow #Work @John at 4pm"'
+                    autocomplete="off"
+                />
+                <div class="magic-input-suggestions" id="suggestions"></div>
+                <div class="magic-input-footer">
+                    <div class="input-hints">
+                        <span class="hint-chip">#tags</span>
+                        <span class="hint-chip">@assign</span>
+                        <span class="hint-chip">tomorrow</span>
+                        <span class="hint-chip">priority:high</span>
+                    </div>
+                    <button class="add-task-btn" id="addTaskBtn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 5v14M5 12h14"></path>
+                        </svg>
+                        Add Task
+                    </button>
+                </div>
+            </div>
+
+            <!-- Floating Action Button -->
+            <button class="fab" id="fab">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 5v14M5 12h14"></path>
+                </svg>
+                <span class="fab-tooltip">New Task</span>
+            </button>
+        </main>
+
+        <!-- Detail Panel -->
+        <aside class="detail-panel" id="detailPanel">
+            <div class="detail-header">
+                <h3 id="detailTitle">Task Details</h3>
+                <button class="close-detail-btn" id="closeDetailBtn">×</button>
+            </div>
+            <div class="detail-content" id="detailContent"></div>
+        </aside>
+
+        <!-- Modals -->
+        <div class="modal" id="analyticsModal">
+            <div class="modal-content analytics-modal">
+                <div class="modal-header">
+                    <h3>Your Analytics</h3>
+                    <button class="close-modal-btn" onclick="closeModal('analyticsModal')">×</button>
+                </div>
+                <div class="analytics-content">
+                    <div class="analytics-grid">
+                        <div class="analytics-card">
+                            <div class="analytics-icon">🎯</div>
+                            <div class="analytics-value" id="totalTasks">0</div>
+                            <div class="analytics-label">Total Tasks</div>
+                        </div>
+                        <div class="analytics-card">
+                            <div class="analytics-icon">✅</div>
+                            <div class="analytics-value" id="completedTasks">0</div>
+                            <div class="analytics-label">Completed</div>
+                        </div>
+                        <div class="analytics-card">
+                            <div class="analytics-icon">🔥</div>
+                            <div class="analytics-value" id="productivityRate">0%</div>
+                            <div class="analytics-label">Completion Rate</div>
+                        </div>
+                        <div class="analytics-card">
+                            <div class="analytics-icon">⏱️</div>
+                            <div class="analytics-value" id="avgCompletionTime">--</div>
+                            <div class="analytics-label">Avg. Time</div>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="productivityChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search Modal -->
+        <div class="modal" id="searchModal">
+            <div class="modal-content search-modal">
+                <input type="text" class="search-input" id="searchInput" placeholder="Search tasks..." autocomplete="off">
+                <div class="search-results" id="searchResults"></div>
+            </div>
+        </div>
+
+        <!-- Sort Menu -->
+        <div class="dropdown-menu" id="sortMenu">
+            <button class="dropdown-item" data-sort="dueDate">Due Date</button>
+            <button class="dropdown-item" data-sort="priority">Priority</button>
+            <button class="dropdown-item" data-sort="project">Project</button>
+            <button class="dropdown-item" data-sort="created">Created Date</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
